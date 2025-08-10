@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #333; }
+        .question { font-size: 18px; margin-bottom: 10px; }
+        .option { display: block; background: #eee; padding: 10px; margin: 5px; border-radius: 5px; cursor: pointer; }
+        .option:hover { background: #ddd; }
+        #nextBtn { margin-top: 20px; padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
+        #nextBtn:hover { background: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Online Quiz</h1>
+    <div id="quiz-container">
+        <p id="question" class="question"></p>
+        <div id="options"></div>
+        <button id="nextBtn">Next</button>
+    </div>
+    <div id="result" style="display:none;">
+        <h2>Quiz Completed!</h2>
+        <p id="score"></p>
+    </div>
+</div>
+
+<script>
+const SHEET_URL = "https://opensheet.elk.sh/15E7u7xdT5YhdgNMTc3du_iqlvwBCiSrnhwueHBuCKYQ/QuizData";
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+
+fetch(SHEET_URL)
+    .then(res => res.json())
+    .then(data => {
+        questions = data;
+        showQuestion();
+    });
+
+function showQuestion() {
+    let q = questions[currentQuestion];
+    document.getElementById("question").innerText = q.Question;
+    let optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    ["Option1","Option2","Option3","Option4"].forEach(opt => {
+        let btn = document.createElement("div");
+        btn.classList.add("option");
+        btn.innerText = q[opt];
+        btn.onclick = () => checkAnswer(q[opt], q.CorrectAnswer);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected, correct) {
+    if(selected === correct) {
+        score++;
+    }
+    document.querySelectorAll(".option").forEach(opt => opt.style.pointerEvents = "none");
+}
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+    currentQuestion++;
+    if(currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        document.getElementById("quiz-container").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        document.getElementById("score").innerText = `Your Score: ${score} / ${questions.length}`;
+    }
+});
+</script>
+
+</body>
+</html>
